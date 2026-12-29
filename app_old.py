@@ -1,6 +1,7 @@
 import streamlit as st
 import numpy as np
 from PIL import Image
+from tensorflow.keras.applications.vgg16 import preprocess_input
 from tensorflow.keras.models import load_model
 from huggingface_hub import hf_hub_download
 
@@ -49,10 +50,10 @@ if uploaded_file:
         caption="Uploaded Image",
         use_container_width=True
     )
-    # Must match training: ImageDataGenerator(rescale=1./255) with its default "nearest" resize
-    img = image.resize(IMG_SIZE, Image.NEAREST)
-    img = np.array(img, dtype=np.float32) / 255.0
+    img = image.resize(IMG_SIZE)
+    img = np.array(img)
     img = np.expand_dims(img, axis=0)
+    img = preprocess_input(img)
     with st.spinner("Analyzing image..."):
         prediction = model.predict(img, verbose=0)
     probability = float(prediction[0][0])
